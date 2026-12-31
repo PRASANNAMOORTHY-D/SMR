@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { io } from 'socket.io-client';
 import './style.css';
-import { api, API_URL } from './api';
+import { api } from './api';
 import { Trade, tradePages } from './trade';
 
 const party = ['name','phone','address','payment_details','opening_balance'];
@@ -37,9 +37,7 @@ function Page({ name, user }) {
   useEffect(() => {
     const load = () => api(name).then(setRows).catch(e => setError(e.message));
     load();
-    const s = io(API_URL, {
-  withCredentials: true
-});
+    const s = io();
     s.on('changed', t => t === name && load());
     s.on('connect', load);
     return () => s.disconnect();
