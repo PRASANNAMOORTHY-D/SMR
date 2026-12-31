@@ -1,9 +1,5 @@
-
-export const API_URL = import.meta.env.VITE_API_URL;
-
 export async function api(path, body) {
-  const r = await fetch(`${API_URL}/api/${path}`, {
-    credentials: 'include',
+  const r = await fetch(`/api/${path}`, {
     ...(body && {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
