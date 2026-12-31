@@ -52,9 +52,18 @@ function Bill({ b }) {
     <div className="bill"><h2>{b.kind} bill {b.no}</h2><p>{b.name}, {b.date}</p><p>{b.product}</p>
       <Table head={['Item', 'Amount']} rows={lines} />
       {b.reason && <p>Rejected: {b.reason}</p>}
-      {done(b) && <button onClick={e => {
-        const el = e.target.closest('details'); el.classList.add('print'); window.print(); el.classList.remove('print');
-      }}>Print or save PDF</button>}
+      <button onClick={e => {
+        const w = window.open('', '_blank');
+        if (!w) return alert('Allow pop-ups for this site, then try again');
+        const copy = e.target.closest('.bill').cloneNode(true);
+        copy.querySelector('button').remove();
+        w.document.title = b.no;
+        w.document.body.innerHTML = '<style>body{font-family:Arial;padding:24px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:8px;text-align:left}</style><h1>SMR MARKET</h1>'
+          + (done(b) ? '' : '<h3>NOT APPROVED</h3>');
+        w.document.body.appendChild(w.document.importNode(copy, true));
+        w.focus();
+        w.print();
+      }}>Print or save PDF</button>
     </div></details>;
 }
 
