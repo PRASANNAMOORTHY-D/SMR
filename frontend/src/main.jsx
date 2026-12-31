@@ -1,8 +1,10 @@
+import './lang';
+import { downloadExcel } from './export';
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { io } from 'socket.io-client';
 import './style.css';
-import { api } from './api';
+import { api, API_URL } from './api';
 import { Trade, tradePages } from './trade';
 
 const party = ['name','phone','address','payment_details','opening_balance'];
@@ -35,7 +37,9 @@ function Page({ name, user }) {
   useEffect(() => {
     const load = () => api(name).then(setRows).catch(e => setError(e.message));
     load();
-    const s = io();
+    const s = io(API_URL, {
+  withCredentials: true
+});
     s.on('changed', t => t === name && load());
     s.on('connect', load);
     return () => s.disconnect();
@@ -64,6 +68,7 @@ function App() {
   return <>
     <nav>{visible.map(p => <button key={p} aria-current={p === page} onClick={() => setPage(p)}>{label(p)}</button>)}
       <button onClick={() => api('logout', {}).then(() => location.reload())}>Sign out</button></nav>
+      {user.role === 'admin' && <button onClick={() => downloadExcel().catch(e => alert(e.message))}>⬇ Download Excel</button>}
     {pages[page] ? <Page key={page} name={page} user={user} /> : <Trade key={page} page={page} user={user} />}
   </>;
 }
